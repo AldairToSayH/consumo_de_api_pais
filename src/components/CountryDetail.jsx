@@ -1,22 +1,16 @@
-function formatNumber(value) {
-  return typeof value === 'number' ? value.toLocaleString('es-ES') : 'No disponible'
-}
-
-function formatCurrencies(currencies) {
-  if (!currencies) return 'No disponible'
-
-  return Object.values(currencies)
-    .map((currency) => `${currency.name}${currency.symbol ? ` (${currency.symbol})` : ''}`)
-    .join(', ')
-}
-
-function formatLanguages(languages) {
-  if (!languages) return 'No disponible'
-  return Object.values(languages).join(', ')
-}
+import {
+  formatCurrencies,
+  formatLanguages,
+  formatNumber,
+  getSpanishCountryName,
+  getSpanishOfficialName,
+  translateRegion,
+  translateSubregion,
+} from '../utils/countryTranslations.js'
 
 function CountryDetail({ country, onBack }) {
   const capital = country.capital?.join(', ') || 'No disponible'
+  const countryName = getSpanishCountryName(country)
 
   return (
     <section className="detail-card">
@@ -26,13 +20,13 @@ function CountryDetail({ country, onBack }) {
 
       <div className="detail-layout">
         <div className="flag-panel">
-          <img src={country.flags?.png} alt={`Bandera de ${country.name.common}`} />
+          <img src={country.flags?.png} alt={`Bandera de ${countryName}`} />
         </div>
 
         <div className="detail-info">
           <p className="eyebrow">Ficha del país</p>
-          <h1>{country.name.common}</h1>
-          <p className="official-name">{country.name.official}</p>
+          <h1>{countryName}</h1>
+          <p className="official-name">{getSpanishOfficialName(country)}</p>
 
           <div className="detail-grid">
             <div>
@@ -41,11 +35,11 @@ function CountryDetail({ country, onBack }) {
             </div>
             <div>
               <span>Región</span>
-              <strong>{country.region || 'No disponible'}</strong>
+              <strong>{translateRegion(country.region)}</strong>
             </div>
             <div>
               <span>Subregión</span>
-              <strong>{country.subregion || 'No disponible'}</strong>
+              <strong>{translateSubregion(country.subregion)}</strong>
             </div>
             <div>
               <span>Población</span>

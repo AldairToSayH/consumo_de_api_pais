@@ -2,8 +2,16 @@ import { useState } from 'react'
 import SearchBar from './components/SearchBar.jsx'
 import CountryCard from './components/CountryCard.jsx'
 import CountryDetail from './components/CountryDetail.jsx'
+import { getApiSearchTerm } from './utils/countryTranslations.js'
 
 const API_URL = 'https://restcountries.com/v3.1'
+
+async function fetchCountriesBy(endpoint, value) {
+  const response = await fetch(`${API_URL}/${endpoint}/${encodeURIComponent(value)}`)
+
+  if (!response.ok) return null
+  return response.json()
+}
 
 function App() {
   const [countries, setCountries] = useState([])
@@ -26,13 +34,15 @@ function App() {
     setSelectedCountry(null)
 
     try {
-      const response = await fetch(`${API_URL}/name/${encodeURIComponent(query)}`)
+      const apiQuery = getApiSearchTerm(query)
+      const data =
+        (await fetchCountriesBy('name', apiQuery)) ||
+        (await fetchCountriesBy('translation', query))
 
-      if (!response.ok) {
+      if (!data) {
         throw new Error('No se encontró ningún país con ese nombre.')
       }
 
-      const data = await response.json()
       setCountries(data)
     } catch (err) {
       setCountries([])
@@ -54,7 +64,7 @@ function App() {
     <main className="app-shell">
       <section className="hero-card">
         <p className="eyebrow">REST Countries API</p>
-        <h1>Explora tu Pais Favorito</h1>
+        <h1>Explora tu País Favorito</h1>
         <p className="subtitle">Busca información de cualquier país.</p>
         <SearchBar onSearch={searchCountries} loading={loading} />
       </section>
